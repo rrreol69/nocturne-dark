@@ -1,0 +1,64 @@
+{
+  "manifest_version": 3,
+  "name": "Nocturne — Adaptive Dark Mode",
+  "short_name": "Nocturne",
+  "version": "1.0.0",
+  "description": "Perceptual eye-care dark mode that transforms bright websites cleanly while preserving hierarchy, brand colors, images, and native dark sites.",
+  "permissions": [
+    "storage",
+    "alarms",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "icons": {
+    "16": "assets/icons/icon-16.png",
+    "32": "assets/icons/icon-32.png",
+    "48": "assets/icons/icon-48.png",
+    "128": "assets/icons/icon-128.png"
+  },
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_title": "Nocturne — Adaptive Dark Mode",
+    "default_icon": {
+      "16": "assets/icons/icon-16.png",
+      "32": "assets/icons/icon-32.png",
+      "48": "assets/icons/icon-48.png",
+      "128": "assets/icons/icon-128.png"
+    }
+  },
+  "background": {
+    "service_worker": "src/background/service-worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": [
+        "src/shared/palettes.js",
+        "src/shared/color-engine.js",
+        "src/content/early-shield.js",
+        "src/content/page-detector.js",
+        "src/content/content.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
+  "commands": {
+    "toggle-site": {
+      "suggested_key": {
+        "default": "Alt+Shift+D",
+        "mac": "Alt+Shift+D"
+      },
+      "description": "Toggle Nocturne on the current website"
+    },
+    "toggle-global": {
+      "suggested_key": {
+        "default": "Alt+Shift+N",
+        "mac": "Alt+Shift+N"
+      },
+      "description": "Toggle Nocturne globally"
+    }
+  }
+}

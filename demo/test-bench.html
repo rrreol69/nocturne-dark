@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nocturne — White-Screen Adaptive Dark Mode Test Bench</title>
+  <style id="sample-light-site">
+    :root {
+      --bg-page: #ffffff;
+      --surface-card: #f8fafc;
+      --surface-elevated: #e5e7eb;
+      --text-primary: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --border-default: #e2e8f0;
+      --tw-bg-opacity: 1;
+      --tw-text-opacity: 1;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", system-ui, sans-serif;
+      line-height: 1.6;
+      padding-bottom: 110px;
+    }
+
+    /* Native dark simulation class to verify auto-detection steps aside */
+    html.site-native-dark,
+    html.site-native-dark body {
+      background-color: #0e1117;
+      color: #e6edf3;
+    }
+    html.site-native-dark .hero {
+      background: linear-gradient(135deg, #161b22 0%, #162032 100%);
+      border-color: #30363d;
+      box-shadow: none;
+    }
+    html.site-native-dark .hero h1,
+    html.site-native-dark .card h3 {
+      color: #e6edf3;
+    }
+    html.site-native-dark .hero p,
+    html.site-native-dark .card p {
+      color: #8b949e;
+    }
+    html.site-native-dark .card {
+      background-color: #161b22;
+      border-color: #30363d;
+    }
+    html.site-native-dark .sub-pill {
+      background-color: #21262d;
+      color: #c9d1d9;
+    }
+
+    /* Intentionally dark header inside a light site — should stay dark, NOT invert! */
+    .site-nav {
+      background-color: #0f172a;
+      color: #f8fafc;
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #1e293b;
+    }
+    .site-nav a {
+      color: #cbd5e1;
+      text-decoration: none;
+      margin-left: 18px;
+      font-size: 14px;
+    }
+    .site-nav .nav-brand {
+      font-weight: 700;
+      font-size: 15px;
+      color: #ffffff;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #ffffff 0%, #eff6ff 55%, #f5f3ff 100%);
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 28px 30px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06), inset 0 1px 0 #ffffff;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+    }
+
+    .hero p {
+      margin: 0 0 16px;
+      color: #475569;
+      max-width: 66ch;
+    }
+
+    .hero a {
+      color: #1d4ed8;
+      font-weight: 500;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      color: #111827;
+    }
+
+    .card p {
+      margin: 0 0 12px;
+      font-size: 13.5px;
+      color: #4b5563;
+    }
+
+    .sub-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background-color: #e5e7eb;
+      color: #374151;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    /* Tailwind v3 / v4 style rules to verify modern CSS color support */
+    .tw-v3-box {
+      background-color: rgb(255 255 255 / var(--tw-bg-opacity));
+      color: rgb(17 24 39 / var(--tw-text-opacity));
+      border: 1px solid rgb(209 213 219 / 1);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .tw-v4-oklch {
+      background-color: oklch(0.968 0.007 247.896);
+      color: oklch(0.208 0.042 265.755);
+      border: 1px solid oklch(0.869 0.022 252.894);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 24px;
+    }
+
+    /* Semantic callouts (pastel backgrounds + colored text + accent left border) */
+    .callouts {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .callout {
+      padding: 13px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+    }
+    .callout-info {
+      background-color: #eff6ff;
+      color: #1e40af;
+      border-left: 4px solid #3b82f6;
+    }
+    .callout-success {
+      background-color: #f0fdf4;
+      color: #166534;
+      border-left: 4px solid #22c55e;
+    }
+    .callout-warn {
+      background-color: #fefce8;
+      color: #854d0e;
+      border-left: 4px solid #eab308;
+    }
+    .callout-danger {
+      background-color: #fff1f2;
+      color: #9f1239;
+      border-left: 4px solid #f43f5e;
+    }
+
+    /* Brand & semantic buttons (including perceptually bright yellow with dark text!) */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .btn {
+      padding: 9px 16px;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+    .btn-blue { background-color: #2563eb; color: #ffffff; }
+    .btn-green { background-color: #16a34a; color: #ffffff; }
+    .btn-red { background-color: #dc2626; color: #ffffff; }
+    .btn-yellow { background-color: #facc15; color: #111827; }
+    .btn-ghost { background-color: #ffffff; color: #1f2937; border-color: #cbd5e1; }
+
+    /* Fade-out white gradient mask over long article preview */
+    .fade-article {
+      position: relative;
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 18px 20px;
+      max-height: 112px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+    .fade-mask {
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 56px;
+      background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #ffffff 85%);
+      pointer-events: none;
+    }
+
+    /* Media, SVG icons & dark code block row */
+    .media-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .photo-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .photo-card img {
+      width: 100%;
+      height: 148px;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .code-block {
+      background-color: #0d1117;
+      color: #e6edf3;
+      border-radius: 12px;
+      padding: 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      overflow-x: auto;
+      margin: 0;
+    }
+    .tok-kw { color: #ff7b72; }
+    .tok-fn { color: #d2a8ff; }
+    .tok-str { color: #a5d6ff; }
+
+    /* Form + Icons + Legacy table */
+    .misc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .form-box {
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .form-box input,
+    .form-box select {
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      background: #ffffff;
+      color: #111827;
+      font: inherit;
+      font-size: 13.5px;
+    }
+
+    .icon-bar {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 12px 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      margin-top: 8px;
+    }
+
+    table.legacy-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      border: 1px solid #d1d5db;
+    }
+    table.legacy-tbl th,
+    table.legacy-tbl td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+    }
+
+    /* Floating Nocturne Preview Control Bar (always dark, preserves controls while testing) */
+    .preview-dock {
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      border-radius: 14px;
+      background-color: #101114;
+      color: #eceef2;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      font-size: 12.5px;
+      flex-wrap: wrap;
+      max-width: calc(100vw - 24px);
+    }
+    .preview-dock button,
+    .preview-dock select {
+      background-color: #1e2128;
+      color: #eceef2;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font: inherit;
+      cursor: pointer;
+    }
+    .preview-dock button.is-on {
+      background-color: #36291a;
+      border-color: #e2a45e;
+      color: #f3c489;
+    }
+    .preview-badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background-color: #1a2621;
+      color: #79d9a7;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    @media (max-width: 720px) {
+      .grid-3, .callouts, .media-grid, .misc-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-nav">
+    <div class="nav-brand">Daylight Journal (White-Screen Test Site)</div>
+    <nav>
+      <a href="#hierarchy">Hierarchy</a>
+      <a href="#semantic">Semantics</a>
+      <a href="#media">Media</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Blinding white web pages, gracefully adapted.</h1>
+      <p>
+        This test bench mimics a bright modern website with pure white canvas, elevated cards,
+        colored callouts, Tailwind v3/v4 color formats, gradients, dark code blocks, monochrome icons,
+        inline styles, and Shadow DOM components. Read the <a href="#semantic">semantic details below</a>.
+      </p>
+      <div class="btn-row" style="margin-bottom: 0;">
+        <button class="btn btn-blue">Primary Action</button>
+        <button class="btn btn-green">Confirm Order</button>
+        <button class="btn btn-red">Delete Item</button>
+        <button class="btn btn-yellow">Warning CTA (Yellow)</button>
+        <button class="btn btn-ghost">Secondary Ghost</button>
+      </div>
+    </section>
+
+    <!-- Surface elevation hierarchy -->
+    <section class="grid-3" id="hierarchy">
+      <article class="card">
+        <h3>Layer 1 · Surface Card</h3>
+        <p>Off-white <code>#f8fafc</code> card on pure white <code>#ffffff</code> canvas stays visibly elevated in dark mode.</p>
+        <span class="sub-pill">Elevated Pill (#e5e7eb)</span>
+      </article>
+      <article class="card">
+        <h3>Layer 2 · Typographic Depth</h3>
+        <p>Headings remain crisp primary ink while body copy and muted captions keep clear visual rhythm.</p>
+        <span class="sub-pill">Zero Halation</span>
+      </article>
+      <article class="card" style="background-color: #ffffff; color: #222222; border: 1px solid #d1d5db;">
+        <h3>Layer 3 · Inline Styles</h3>
+        <p style="color: #555555;">Explicit inline <code>style="background:#fff; color:#222"</code> transforms cleanly and restores on disable.</p>
+        <span class="sub-pill">Reversible</span>
+      </article>
+    </section>
+
+    <!-- Tailwind v3 + v4 oklch -->
+    <div class="tw-v3-box">
+      <strong>Tailwind v3 Opacity Variable:</strong>
+      <code>background-color: rgb(255 255 255 / var(--tw-bg-opacity))</code> &amp; <code>color: rgb(17 24 39 / var(--tw-text-opacity))</code>
+    </div>
+    <div class="tw-v4-oklch">
+      <strong>Tailwind v4 Oklch Color:</strong>
+      <code>background-color: oklch(0.968 0.007 247.896)</code> &amp; <code>color: oklch(0.208 0.042 265.755)</code>
+    </div>
+
+    <!-- Semantic callouts -->
+    <section class="callouts" id="semantic">
+      <div class="callout callout-info">
+        <strong>Info Callout:</strong> Hue preserved as deep twilight navy with WCAG AA blue text.
+      </div>
+      <div class="callout callout-success">
+        <strong>Success Callout:</strong> Pastel mint becomes deep botanical emerald tint.
+      </div>
+      <div class="callout callout-warn">
+        <strong>Warning Callout:</strong> Soft butter yellow turns into warm dark amber.
+      </div>
+      <div class="callout callout-danger">
+        <strong>Error Callout:</strong> Light rose becomes composed dark crimson tint.
+      </div>
+    </section>
+
+    <!-- White-to-transparent gradient fade test -->
+    <section class="fade-article">
+      <strong>White-to-transparent fade mask test:</strong> Many news &amp; docs sites place a white
+      <code>linear-gradient(transparent, #ffffff)</code> fade overlay at the bottom of truncated previews.
+      Naive dark mode leaves a glaring white bar right across your text — Nocturne rewrites the gradient stop
+      seamlessly into your dark canvas color so the fade remains invisible and natural.
+      <div class="fade-mask"></div>
+    </section>
+
+    <!-- Photo protection & already-dark code block -->
+    <section class="media-grid" id="media">
+      <div class="photo-card">
+        <img
+          alt="Landscape photography sample"
+          src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 200'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%2338bdf8'/%3E%3Cstop offset='1' stop-color='%23fde68a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='480' height='200' fill='url(%23sky)'/%3E%3Ccircle cx='380' cy='54' r='26' fill='%23fef08a'/%3E%3Cpath d='M0 150 L110 78 L210 132 L330 62 L480 142 L480 200 L0 200 Z' fill='%231e3a5f'/%3E%3Cpath d='M0 175 L150 112 L290 164 L410 106 L480 155 L480 200 L0 200 Z' fill='%230f172a'/%3E%3C/svg%3E"
+        />
+        <span style="font-size: 12.5px; color: #475569;">
+          Photos never invert — subtly dimmed for comfort, restored to 100% brightness on hover.
+        </span>
+      </div>
+
+      <pre class="code-block"><code><span class="tok-kw">const</span> <span class="tok-fn">transformSurface</span> = (rgb, palette) =&gt; {
+  <span class="tok-kw">const</span> lum = <span class="tok-fn">relativeLuminance</span>(rgb);
+  <span class="tok-kw">if</span> (lum &lt; 0.14) <span class="tok-kw">return</span> rgb; <span class="tok-str">// preserve dark!</span>
+  <span class="tok-kw">return</span> <span class="tok-fn">mapElevation</span>(rgb, palette);
+};</code></pre>
+    </section>
+
+    <!-- Forms, dark monochrome SVG icons, legacy bgcolor table & Shadow DOM -->
+    <section class="misc-grid">
+      <div class="form-box">
+        <strong style="font-size: 14px;">Form Controls &amp; Monochrome SVG Icons</strong>
+        <input type="text" placeholder="Search documentation..." value="Optical dark mode" />
+        <select>
+          <option>Obsidian Charcoal</option>
+          <option>Warm Dusk</option>
+        </select>
+        <div class="icon-bar">
+          <!-- Monochrome dark icons should be lifted so they stay visible! -->
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="#111827" aria-label="Dark filled icon">
+            <path d="M12 2L15 8.5L22 9.3L17 14L18.3 21L12 17.6L5.7 21L7 14L2 9.3L9 8.5L12 2Z" />
+          </svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" aria-label="Dark stroked icon">
+            <circle cx="11" cy="11" r="7" />
+            <line x1="20" y1="20" x2="16.5" y2="16.5" />
+          </svg>
+          <!-- Multi-color icon should keep its colors -->
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-label="Colorful icon">
+            <circle cx="9" cy="12" r="6" fill="#ef4444" />
+            <circle cx="15" cy="12" r="6" fill="#3b82f6" fill-opacity="0.8" />
+          </svg>
+          <span style="font-size: 12px; color: #4b5563;">Dark icons lift · Color icons keep hue</span>
+        </div>
+      </div>
+
+      <div>
+        <table class="legacy-tbl" bgcolor="#ffffff" style="margin-bottom: 12px;">
+          <thead>
+            <tr bgcolor="#f6f6ef">
+              <th>Legacy Table</th>
+              <th>Original</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr bgcolor="#ffffff">
+              <td>HN-style row</td>
+              <td><code>bgcolor="#f6f6ef"</code></td>
+              <td style="color: #15803d;">Adapted</td>
+            </tr>
+          </tbody>
+        </table>
+        <div id="shadow-host"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Live Test Bench Control Bar -->
+  <div class="preview-dock" data-nocturne="dock">
+    <span class="preview-badge" id="dock-status">Initializing</span>
+    <button type="button" id="dock-toggle" class="is-on">Nocturne: ON</button>
+    <select id="dock-palette" aria-label="Choose palette">
+      <option value="obsidian">Obsidian</option>
+      <option value="dusk">Warm Dusk</option>
+      <option value="slate">Midnight</option>
+      <option value="oled">True OLED</option>
+      <option value="sage">Forest</option>
+    </select>
+    <select id="dock-engine" aria-label="Choose engine">
+      <option value="dynamic">Smart Dynamic</option>
+      <option value="filter">Soft Filter</option>
+    </select>
+    <button type="button" id="dock-native-dark">Simulate Site Native Dark: OFF</button>
+  </div>
+
+  <!-- Create open Shadow DOM widget before loading Nocturne scripts -->
+  <script>
+    window.__NOCTURNE_MANUAL_INIT__ = true;
+    (function mountShadowWidget() {
+      const host = document.getElementById('shadow-host');
+      const sr = host.attachShadow({ mode: 'open' });
+      sr.innerHTML = `
+        <style>
+          .sw-box {
+            background: #f8fafc;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 13px;
+          }
+          .sw-box small { color: #64748b; display: block; margin-top: 3px; }
+        </style>
+        <div class="sw-box">
+          <strong>Open Shadow DOM Component</strong>
+          <small>Shadow root stylesheet is also rewritten automatically.</small>
+        </div>
+      `;
+    })();
+  </script>
+
+  <script src="../src/shared/palettes.js"></script>
+  <script src="../src/shared/color-engine.js"></script>
+  <script src="../src/content/early-shield.js"></script>
+  <script src="../src/content/page-detector.js"></script>
+  <script src="../src/content/content.js"></script>
+
+  <script>
+    (function wireTestBenchDock() {
+      const ctrl = window.NocturneController;
+      const Palettes = window.NocturnePalettes;
+      const cfg = Palettes.mergeSettings(Palettes.DEFAULT_SETTINGS);
+
+      const badge = document.getElementById('dock-status');
+      const btnToggle = document.getElementById('dock-toggle');
+      const selPalette = document.getElementById('dock-palette');
+      const selEngine = document.getElementById('dock-engine');
+      const btnNative = document.getElementById('dock-native-dark');
+
+      function refresh(redetect) {
+        const st = redetect ? (ctrl.applySettings(cfg), ctrl.redetect()) : ctrl.applySettings(cfg);
+        badge.textContent =
+          st.status === 'active'
+            ? `Active · ${st.palette} (${st.engine})`
+            : st.status === 'skipped-dark'
+            ? 'Auto-Skipped · Native Dark'
+            : 'Off · Original Light Page';
+        btnToggle.textContent = cfg.enabled ? 'Nocturne: ON' : 'Nocturne: OFF';
+        btnToggle.classList.toggle('is-on', cfg.enabled);
+      }
+
+      btnToggle.addEventListener('click', () => {
+        cfg.enabled = !cfg.enabled;
+        refresh(false);
+      });
+
+      selPalette.addEventListener('change', () => {
+        cfg.palette = selPalette.value;
+        refresh(false);
+      });
+
+      selEngine.addEventListener('change', () => {
+        cfg.engine = selEngine.value;
+        refresh(false);
+      });
+
+      btnNative.addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('site-native-dark');
+        btnNative.textContent = `Simulate Site Native Dark: ${isDark ? 'ON' : 'OFF'}`;
+        btnNative.classList.toggle('is-on', isDark);
+        refresh(true);
+      });
+
+      // Start with Nocturne ON cleanly
+      refresh(true);
+    })();
+  </script>
+</body>
+</html>

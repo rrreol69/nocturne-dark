@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nocturne</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <main class="shell" id="app" data-enabled="true">
+    <!-- Top instrument header -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path
+              d="M20.2 14.7A8.6 8.6 0 0 1 9.3 3.8a8.6 8.6 0 1 0 10.9 10.9Z"
+              fill="currentColor"
+            />
+            <circle cx="17.2" cy="6.6" r="1.35" fill="var(--accent)" />
+          </svg>
+        </span>
+        <div class="brand-copy">
+          <h1 class="brand-title">Nocturne</h1>
+          <span class="brand-sub" id="global-state-text">Adaptive eye comfort</span>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        id="master-toggle"
+        class="power-btn"
+        role="switch"
+        aria-checked="true"
+        aria-label="Toggle Nocturne globally"
+        title="Toggle globally (Alt+Shift+N)"
+      >
+        <span class="power-dot" aria-hidden="true"></span>
+        <span class="power-label" id="power-label">On</span>
+      </button>
+    </header>
+
+    <!-- Active website context & 3-way site control -->
+    <section class="site-panel" id="site-panel" aria-label="Current website">
+      <div class="site-meta">
+        <div class="site-row">
+          <span class="status-indicator" id="status-dot" data-state="active" aria-hidden="true"></span>
+          <span class="site-host" id="site-host">Loading tab...</span>
+        </div>
+        <p class="site-status-desc" id="site-status-desc">Inspecting page brightness</p>
+      </div>
+
+      <div class="site-modes" id="site-modes" role="radiogroup" aria-label="Site mode">
+        <button type="button" class="mode-chip" data-site-mode="auto" role="radio" aria-checked="true">
+          Auto
+        </button>
+        <button type="button" class="mode-chip" data-site-mode="force" role="radio" aria-checked="false">
+          Force
+        </button>
+        <button type="button" class="mode-chip" data-site-mode="off" role="radio" aria-checked="false">
+          Pause
+        </button>
+      </div>
+    </section>
+
+    <div class="controls-body" id="controls-body">
+      <!-- Curated dark palettes with miniature live surface preview -->
+      <section class="section" aria-label="Dark palette">
+        <div class="section-head">
+          <span class="section-title">Palette</span>
+          <span class="section-hint" id="palette-desc">Clean charcoal, zero halation</span>
+        </div>
+        <div class="palette-grid" id="palette-grid" role="radiogroup" aria-label="Color palette">
+          <!-- Populated cleanly from NocturnePalettes -->
+        </div>
+      </section>
+
+      <!-- Optical dimmer sliders -->
+      <section class="section" aria-label="Optical tuning">
+        <div class="section-head">
+          <span class="section-title">Optical tuning</span>
+          <button type="button" class="text-btn" id="reset-tuning-btn">Reset</button>
+        </div>
+
+        <div class="slider-list">
+          <label class="slider-row" for="slider-brightness">
+            <span class="slider-label">Brightness</span>
+            <input type="range" id="slider-brightness" min="75" max="115" step="1" value="100" />
+            <output class="slider-val" id="val-brightness" for="slider-brightness">100%</output>
+          </label>
+
+          <label class="slider-row" for="slider-contrast">
+            <span class="slider-label">Contrast</span>
+            <input type="range" id="slider-contrast" min="85" max="120" step="1" value="100" />
+            <output class="slider-val" id="val-contrast" for="slider-contrast">100%</output>
+          </label>
+
+          <label class="slider-row" for="slider-warmth">
+            <span class="slider-label">Warmth</span>
+            <input type="range" id="slider-warmth" min="0" max="40" step="1" value="6" />
+            <output class="slider-val" id="val-warmth" for="slider-warmth">6%</output>
+          </label>
+
+          <label class="slider-row" for="slider-imageDimming">
+            <span class="slider-label">Image dim</span>
+            <input type="range" id="slider-imageDimming" min="65" max="100" step="1" value="90" />
+            <output class="slider-val" id="val-imageDimming" for="slider-imageDimming">90%</output>
+          </label>
+        </div>
+
+        <div class="toggle-strip">
+          <label class="check-pill">
+            <input type="checkbox" id="toggle-hover-bright" checked />
+            <span class="check-box" aria-hidden="true"></span>
+            <span>Restore photo on hover</span>
+          </label>
+          <label class="check-pill">
+            <input type="checkbox" id="toggle-detect-dark" checked />
+            <span class="check-box" aria-hidden="true"></span>
+            <span>Skip native dark sites</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Engine & Auto schedule -->
+      <section class="section section-compact" aria-label="Engine and schedule">
+        <div class="control-line">
+          <span class="line-label">Engine</span>
+          <div class="segmented" role="radiogroup" aria-label="Rendering engine">
+            <button type="button" class="seg-btn" data-engine="dynamic" role="radio" aria-checked="true">
+              Smart dynamic
+            </button>
+            <button type="button" class="seg-btn" data-engine="filter" role="radio" aria-checked="false">
+              Soft filter
+            </button>
+          </div>
+        </div>
+
+        <div class="control-line">
+          <span class="line-label">Active</span>
+          <div class="segmented segmented-3" role="radiogroup" aria-label="Activation schedule">
+            <button type="button" class="seg-btn" data-automode="always" role="radio" aria-checked="true">
+              Always
+            </button>
+            <button type="button" class="seg-btn" data-automode="system" role="radio" aria-checked="false">
+              System
+            </button>
+            <button type="button" class="seg-btn" data-automode="schedule" role="radio" aria-checked="false">
+              Schedule
+            </button>
+          </div>
+        </div>
+
+        <div class="schedule-row" id="schedule-row" hidden>
+          <label class="time-field">
+            <span>From</span>
+            <input type="time" id="schedule-start" value="18:00" />
+          </label>
+          <label class="time-field">
+            <span>Until</span>
+            <input type="time" id="schedule-end" value="06:30" />
+          </label>
+        </div>
+      </section>
+    </div>
+
+    <footer class="footbar">
+      <span>Site toggle <kbd>Alt+Shift+D</kbd></span>
+      <span>Global <kbd>Alt+Shift+N</kbd></span>
+    </footer>
+  </main>
+
+  <script src="../shared/palettes.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
